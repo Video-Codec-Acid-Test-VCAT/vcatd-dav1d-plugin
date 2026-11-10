@@ -32,15 +32,18 @@
 
 package com.roncatech.vcatd_dav1d_decoder;
 
+import com.roncatech.vcat.decoder_plugin_api.RendererConfig;
 import android.content.Context;
 import android.os.Handler;
 import com.google.android.exoplayer2.Renderer;
 import com.google.android.exoplayer2.video.VideoRendererEventListener;
  final class Dav1dAv1Provider implements Dav1dAv1RendererProvider {
+    private final RendererConfig config;
     private final int frameThreads, tileThreads;
 
-    public Dav1dAv1Provider(int frameThreads, int tileThreads) {
-        this.frameThreads = Math.max(1, frameThreads);
+    public Dav1dAv1Provider(RendererConfig config, int tileThreads) {
+        this.config = config;
+        this.frameThreads = Math.max(1, config.threads);
         this.tileThreads  = Math.max(1, tileThreads);
     }
 
@@ -58,6 +61,6 @@ import com.google.android.exoplayer2.video.VideoRendererEventListener;
     @Override
     public Renderer build(long joinMs, Handler h, VideoRendererEventListener l) {
         // DRM hard-fail lives in Dav1dVideoRenderer#createDecoder()
-        return new Dav1dVideoRenderer(joinMs, h, l, frameThreads, tileThreads);
+        return new Dav1dVideoRenderer(joinMs, h, l, config, frameThreads, tileThreads);
     }
 }

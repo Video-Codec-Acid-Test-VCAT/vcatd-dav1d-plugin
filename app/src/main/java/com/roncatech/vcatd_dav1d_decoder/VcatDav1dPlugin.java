@@ -32,6 +32,7 @@
 
 package com.roncatech.vcatd_dav1d_decoder;
 
+import com.roncatech.vcat.decoder_plugin_api.RendererConfig;
 import android.content.Context;
 import android.os.Handler;
 
@@ -86,10 +87,10 @@ public final class VcatDav1dPlugin implements VcatDecoder {
             long allowedJoiningTimeMs,
             Handler eventHandler,
             VideoRendererEventListener eventListener,
-            int threads
+            RendererConfig config
     ) throws DecoderException {
         // threads is required by SPI (>=1). tileThreads fixed to 4 per your note.
-        Dav1dAv1Provider dav1d = new Dav1dAv1Provider(threads, /* tileThreads = */ 4);
+        Dav1dAv1Provider dav1d = new Dav1dAv1Provider(config, /* tileThreads = */ 4);
         if (dav1d.isAvailable(context)) {
             return dav1d.build(allowedJoiningTimeMs, eventHandler, eventListener);
         }

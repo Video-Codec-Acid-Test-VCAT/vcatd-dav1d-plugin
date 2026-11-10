@@ -32,6 +32,8 @@
 
 package com.roncatech.vcatd_dav1d_decoder;
 
+import com.roncatech.vcat.decoder_plugin_api.VcatDecoderVideoRenderer;
+import com.roncatech.vcat.decoder_plugin_api.RendererConfig;
 import android.os.Handler;
 import android.util.Log;
 import android.view.Surface;
@@ -49,7 +51,7 @@ import com.google.android.exoplayer2.util.MimeTypes;
 import com.google.android.exoplayer2.video.DecoderVideoRenderer;
 import com.google.android.exoplayer2.video.VideoRendererEventListener;
 
-final class Dav1dVideoRenderer extends DecoderVideoRenderer {
+final class Dav1dVideoRenderer extends VcatDecoderVideoRenderer {
 
     private final static String TAG = "Dav1dVideoRenderer";
 
@@ -65,10 +67,11 @@ final class Dav1dVideoRenderer extends DecoderVideoRenderer {
             long allowedJoiningTimeMs,
             Handler eventHandler,
             VideoRendererEventListener eventListener,
+            RendererConfig config,
             int frameThreads,
             int tileThreads) {
         // NOTE: 4-arg super() is required in ExoPlayer 2.x
-        super(allowedJoiningTimeMs, eventHandler, eventListener, MAX_DROPPED_FRAMES_TO_NOTIFY);
+        super(allowedJoiningTimeMs, eventHandler, eventListener, MAX_DROPPED_FRAMES_TO_NOTIFY, config);
         this.frameThreads = Math.max(1, frameThreads);
         this.tileThreads  = Math.max(1, tileThreads);
     }
@@ -161,18 +164,12 @@ final class Dav1dVideoRenderer extends DecoderVideoRenderer {
         return RendererCapabilities.create(C.FORMAT_HANDLED);
     }
 
-    @Override
-    protected boolean shouldDropOutputBuffer(long earlyUs, long elapsedRealtimeUs) {
-        // only drop if >50 ms late
-        return earlyUs < -50_000;
-    }
 
-    @Override
-    protected boolean shouldDropBuffersToKeyframe(long earlyUs, long elapsedRealtimeUs) {
-        // only skip forward to a keyframe if we're ~0.5 s behind
-        return earlyUs < -500_000;
-    }
 
+    // Frame dropping and skip-to-keyframe are the host's single policy, in the plugin API's
+    // VcatDecoderVideoRenderer, driven by the run's RendererConfig (Max Delay, in frame
+    // intervals). This renderer used to hard-code 50 ms / 500 ms itself.
+    //
     // shouldForceRenderOutputBuffer is deliberately NOT overridden.
     //
     // It used to return `earlyUs <= 0` -- "render when due or slightly late". In
