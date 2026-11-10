@@ -4,6 +4,40 @@ Running summary of notable changes to `vcatd-dav1d-plugin`, newest first.
 
 ---
 
+## 2026-11-09 — The host's drop policy (plugin API 1.1.0); license headers
+
+### One drop policy for all decoders
+
+This plugin's renderer hard-coded its own frame-drop thresholds: drop a frame more than 50 ms
+late, skip to a keyframe at 500 ms. Six plugins each did the same, out of reach of any run
+condition and free to drift apart. Dropping and skipping are now the host's single policy:
+
+- The renderer extends the plugin API's `VcatDecoderVideoRenderer` (API **1.1.0**, Maven Local).
+  Its `shouldDropOutputBuffer` / `shouldDropBuffersToKeyframe` overrides are removed; the base
+  class's are final.
+- The plugin implements `createVideoRenderer(..., RendererConfig)` and passes the config through
+  the provider to the renderer. Threads come from it.
+- Thresholds are in **frame intervals**, from vcat-d's Conditions > Max Delay (default 1.5 frames,
+  the old 50 ms at 30 fps; skip at 15 frames, the old 500 ms), converted with the stream's frame
+  rate. A fixed 50 ms was 1.2 frames at 24 fps but 3 at 60.
+
+Verified on CPH2625: the base renderer logs the policy it applied per clip
+(`maxFrameDelay=1.5 (50.0 ms)` at 30 fps, `3.0 (100.0 ms)` at 3 frames).
+
+### License headers
+
+Every tracked source file now carries the GPL-3.0-or-later header, copyright **2020-2026**, naming
+the project it belongs to: **vcat-d** for the Android sources in `app/`, **vcat-d-ios** (with its
+wording) for the iOS sources in `ios/` and `native/`. 2 added where missing, 20
+existing ones replaced with the canonical text (Gradle files keep the short SPDX-only form).
+Comments only: clean Android builds pass and the iOS build script parses.
+
+### Commits
+
+`d6f0d92`, `0f134d3`
+
+---
+
 ## 2026-11-03 — Version 0.1.0, from one place
 
 The plugin version moves from 0.0.1 to **0.1.0**, for the first release that builds for both
