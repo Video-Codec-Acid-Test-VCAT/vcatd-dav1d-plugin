@@ -38,13 +38,13 @@ import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
 import com.google.android.exoplayer2.decoder.DecoderOutputBuffer;
-import com.google.android.exoplayer2.decoder.SimpleDecoder;
 import com.google.android.exoplayer2.decoder.VideoDecoderOutputBuffer;
  class Dav1dDecoder
-        extends SimpleDecoder<DecoderInputBuffer, Dav1dOutputBuffer, Dav1dDecoderException> {
+        extends MultiOutputDecoder<DecoderInputBuffer, Dav1dOutputBuffer, Dav1dDecoderException> {
 
-    // Local copies of 2.x buffer flags to avoid Media3 suggestions.
-    private static final int FLAG_DECODE_ONLY = 0x1;
+    // Local copy of the 2.x buffer flag to avoid Media3 suggestions.
+    // FLAG_DECODE_ONLY is no longer applied here, matching vcatd-dav2d-plugin: the renderer drops
+    // late pictures by timestamp, and VCAT playback never seeks.
     private static final int FLAG_END_OF_STREAM = 0x4;
 
     private static final int NUM_INPUT_BUFFERS = 8;
@@ -132,68 +132,52 @@ import com.google.android.exoplayer2.decoder.VideoDecoderOutputBuffer;
     }
 
     @Override
-    protected Dav1dDecoderException decode(DecoderInputBuffer in, Dav1dOutputBuffer out, boolean reset) {
+    protected Dav1dDecoderException sendInput(DecoderInputBuffer in, boolean reset) {
         if (nativeCtx == 0) return new Dav1dDecoderException("Decoder released");
         if (reset) { NativeDav1d.nativeFlush(nativeCtx); eosSignaled = false; }
-        final boolean decodeOnly = in.isDecodeOnly();
 
-        // EOS: signal, try one drain, else EOS flag
         if (in.isEndOfStream()) {
             NativeDav1d.nativeSignalEof(nativeCtx);
             eosSignaled = true;
-            int[] wh = new int[2]; long[] pts = new long[1];
-            long h = NativeDav1d.nativeDequeueFrame(nativeCtx, wh, pts);
-            if (wh[0] == -1) return new Dav1dDecoderException("dav1d_get_picture failed: " + wh[1]);
-            if (h != 0) {
-                out.mode=C.VIDEO_OUTPUT_MODE_SURFACE_YUV; out.timeUs=pts[0];
-                out.width=wh[0]; out.height=wh[1]; out.format=inputFormat; out.nativePic=h;
-                if (decodeOnly) out.addFlag(FLAG_DECODE_ONLY);
-                return null;
-            }
-            out.addFlag(FLAG_END_OF_STREAM);
             return null;
         }
-
         if (in.data == null) return new Dav1dDecoderException("Input buffer has no data");
 
-        // If full: try one drain; if none, hold input (back-pressure)
-        if (!NativeDav1d.nativeHasCapacity(nativeCtx)) {
-            int[] wh = new int[2]; long[] pts = new long[1];
-            long h = NativeDav1d.nativeDequeueFrame(nativeCtx, wh, pts);
-            if (wh[0] == -1) return new Dav1dDecoderException("dav1d_get_picture failed: " + wh[1]);
-            if (h != 0) {
-                out.mode=C.VIDEO_OUTPUT_MODE_SURFACE_YUV; out.timeUs=pts[0];
-                out.width=wh[0]; out.height=wh[1]; out.format=inputFormat; out.nativePic=h;
-                if (decodeOnly) out.addFlag(FLAG_DECODE_ONLY);
-                return null;
-            }
-            return null;
-        }
-
-        // Enqueue current input
-        int rc = NativeDav1d.nativeQueueInput(nativeCtx, in.data, in.data.position(), in.data.remaining(), in.timeUs);
-        // -EAGAIN is no longer possible: the native side never refuses input. It used to, and
-        // this branch then drained a frame and returned *without re-enqueueing `in`* -- but
-        // SimpleDecoder removes the buffer from its queue before calling decode(), so the packet
-        // was discarded, not retried. That is silent bitstream loss, not back-pressure. Treat it
-        // as a hard error now rather than losing data quietly.
+        // Always enqueue. The caller has already dequeued this buffer, so declining it would drop
+        // the packet rather than defer it. The native side never refuses input.
+        int rc = NativeDav1d.nativeQueueInput(
+                nativeCtx, in.data, in.data.position(), in.data.remaining(), in.timeUs);
         if (rc != 0) return new Dav1dDecoderException("nativeQueueInput failed: " + rc);
-
-        // After enqueue, try one non-blocking drain
-        {
-            int[] wh = new int[2]; long[] pts = new long[1];
-            long h = NativeDav1d.nativeDequeueFrame(nativeCtx, wh, pts);
-            if (wh[0] == -1) return new Dav1dDecoderException("dav1d_get_picture failed: " + wh[1]);
-            if (h != 0) {
-                out.mode=C.VIDEO_OUTPUT_MODE_SURFACE_YUV; out.timeUs=pts[0];
-                out.width=wh[0]; out.height=wh[1]; out.format=inputFormat; out.nativePic=h;
-                if (decodeOnly) out.addFlag(FLAG_DECODE_ONLY);
-                return null;
-            }
-        }
         return null;
     }
 
+    @Override
+    protected boolean fillOutput(Dav1dOutputBuffer out) throws Dav1dDecoderException {
+        if (nativeCtx == 0) return false;
+        int[] wh = new int[2];
+        long[] pts = new long[1];
+        // Native side unchanged: it drains every picture dav1d has ready into its queue and hands
+        // out one per call, so dav1d's decode pattern is the same as before this change.
+        long h = NativeDav1d.nativeDequeueFrame(nativeCtx, wh, pts);
+        if (wh[0] == -1) throw new Dav1dDecoderException("dav1d_get_picture failed: " + wh[1]);
+        if (h != 0) {
+            out.mode = C.VIDEO_OUTPUT_MODE_SURFACE_YUV;
+            out.timeUs = pts[0];
+            out.width = wh[0];
+            out.height = wh[1];
+            out.format = inputFormat;
+            out.nativePic = h;
+            return true;
+        }
+        // Nothing left. Only once the decoder is drained does end of stream actually hold;
+        // reporting it while pictures are still parked would truncate the tail of the clip.
+        if (eosSignaled) {
+            out.addFlag(FLAG_END_OF_STREAM);
+            out.timeUs = 0;
+            return true;
+        }
+        return false;
+    }
 
     /** Called by the renderer to blit the decoded frame to a Surface. */
     void renderToSurface(Dav1dOutputBuffer out) throws Dav1dDecoderException {

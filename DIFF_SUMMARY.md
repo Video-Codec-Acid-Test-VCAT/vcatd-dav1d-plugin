@@ -4,6 +4,49 @@ Running summary of notable changes to `vcatd-dav1d-plugin`, newest first.
 
 ---
 
+## 2026-12-05 — Emit only real pictures, drain at end of stream; version 0.1.1
+
+**Theme:** Exactly 2 frames per clip were mis-accounted at 2 threads: 2 empty buffers booked as
+dropped at every clip start, and the last 2 decoded pictures never shown.
+
+### What was wrong
+
+`Dav1dDecoder` extended ExoPlayer's `SimpleDecoder`, which pairs every input buffer with one output
+buffer and queues that output whether or not the decoder produced a picture. With frame threading
+the decoder holds pictures back while its pipeline fills (2 at threads=2), so the first 2 inputs
+of every clip came back empty and the renderer counted each as a dropped frame. `SimpleDecoder`
+also never calls `decode()` for the end-of-stream buffer -- it flags the output itself
+(`SimpleDecoder.java:236-237`, ExoPlayer 2.19.1) -- so the plugin's end-of-stream drain never ran
+and the 2 pictures still inside the decoder at the end of each clip were discarded.
+
+Measured with dav1d on SM-S938U1 by logcat across two clip boundaries: `CLOSE stats decoded=3600
+displayed=3598 pics_out=3598` per clip, all 3,598 output pictures rendered, and both "drops" inside
+the first second. Every AV1 benchmark log at 2 threads shows exactly 2.000 drops per clip on both
+phones, independent of bitrate and build; the 1-thread run shows 0 drops and 3,600 rendered.
+
+### The change
+
+- `Dav1dDecoder` now extends `MultiOutputDecoder`, the drain-all decoder from vcatd-dav2d-plugin
+  (copied into this package; it prefers draining over feeding and emits only real pictures).
+  `decode()` is split into `sendInput()` (hand a packet over, or signal end of stream) and
+  `fillOutput()` (take the next ready picture). End of stream is reported only once the decoder
+  has nothing left.
+- **Native code is unchanged.** It already drained every ready picture into its queue and handed
+  out one per call; the Java side now takes all of them. The decoder's own call pattern, and so its
+  CPU and power, is the same as in the runs already measured.
+- `FLAG_DECODE_ONLY` is no longer applied, matching dav2d: the renderer drops late pictures by
+  timestamp, and VCAT playback never seeks.
+- Plugin version **0.1.0 -> 0.1.1** in `plugin.json` (both platforms carry it; the iOS build is
+  otherwise untouched).
+
+### Verified, and not yet
+
+Builds; the IVF parser unit tests pass (9). **Not yet run on device.** Expected: 3,600 rendered and
+0 dropped per 120 s clip, CLOSE stats `pics_out` equal to `decoded`, and CPU / power unchanged
+against the 0.1.0 build.
+
+---
+
 ## 2026-11-09 — The host's drop policy (plugin API 1.1.0); license headers
 
 ### One drop policy for all decoders
