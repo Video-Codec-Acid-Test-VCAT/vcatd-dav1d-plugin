@@ -32,10 +32,10 @@
 
 package com.roncatech.vcatd_dav1d_decoder;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.extractor.ExtractorInput;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.extractor.ExtractorInput;
+import androidx.media3.common.util.Util;
 import com.roncatech.vcat.decoder_plugin_api.IvfParserExtension;
 import com.roncatech.vcat.decoder_plugin_api.VideoConfiguration;
 

@@ -32,7 +32,7 @@
 
 package com.roncatech.vcatd_dav1d_decoder;
 
-import com.google.android.exoplayer2.decoder.DecoderException;
+import androidx.media3.decoder.DecoderException;
  final class Dav1dDecoderException extends DecoderException {
     public Dav1dDecoderException(String msg) { super(msg); }
     public Dav1dDecoderException(Throwable cause) { super(cause); }

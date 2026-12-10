@@ -6,7 +6,7 @@ Guidance for Claude Code when working in this repository.
 
 An Android Library (AAR) implementing an **AV1 software decoder plugin** for VCAT (Video Codec
 Acid Test). It wraps the [dav1d](https://code.videolan.org/videolan/dav1d) decoder via JNI and
-integrates with the host app through the ExoPlayer 2.x based plugin SPI. Declares MIME
+integrates with the host app through the Media3-based plugin SPI (plugin API 2.0.0). Declares MIME
 `video/av01`.
 
 ## Build
@@ -31,8 +31,8 @@ The `dist` task injects `classes.dex` into the AAR (required for host DexClassLo
 - **`VcatDav1dPlugin`** — SPI entry (`implements VcatDecoderPlugin`), MIME `video/av01`,
   returns a `Dav1dAv1Provider`.
 - **`Dav1dAv1Provider` / `Dav1dAv1RendererProvider`** — availability check + renderer factory.
-- **`Dav1dVideoRenderer`** — extends ExoPlayer `DecoderVideoRenderer`.
-- **`Dav1dDecoder`** — extends ExoPlayer `SimpleDecoder`; input→native decode→output drain.
+- **`Dav1dVideoRenderer`** — extends the plugin API's `VcatDecoderVideoRenderer` (a Media3 `DecoderVideoRenderer`; the host owns the drop policy).
+- **`Dav1dDecoder`** — extends the plugin API's `MultiOutputDecoder` (drain-all: emits only real pictures, drains at end of stream); `sendInput()` → native decode, `fillOutput()` → next ready picture.
 - **`Dav1dOutputBuffer`**, **`Dav1dDecoderException`** — buffer/error types.
 - **`NativeDav1d`** + **`Dav1dLibrary`** — JNI declarations; loads `libvcat_dav1d_jni.so`.
 - **`app/src/main/cpp/dav1d_jni.cc`** — JNI implementation over dav1d.
@@ -61,7 +61,7 @@ The `dist` task injects `classes.dex` into the AAR (required for host DexClassLo
   `manifest_json()` and placed in `__TEXT,__vcat_manifest`. Read raw bytes with
   `segedit -extract`; `otool -s` prints that section as target-endian 32-bit words.
 
-- ExoPlayer 2.x (2.19.1); `decoder-plugin-api` and `exoplayer-core` are `compileOnly`.
+- AndroidX Media3 1.11.1 (ExoPlayer 2.19.1 before plugin 0.2.0); `vcatd-decoder-plugin-api` 2.0.0 and the `media3-*` modules are `compileOnly`, provided by the host at run time. The manifest's `pluginApi` must match the host's major version.
 - Package is `com.roncatech.vcatd_dav1d_decoder` (moved out of the dead `com.roncatech.libvcat.*`
   namespace). The JNI symbols in `dav1d_jni.cc` are mangled to match
   (`Java_com_roncatech_vcatd_1dav1d_1decoder_NativeDav1d_*`; underscores in the package escape to

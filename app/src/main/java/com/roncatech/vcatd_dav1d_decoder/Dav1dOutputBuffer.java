@@ -32,7 +32,7 @@
 
 package com.roncatech.vcatd_dav1d_decoder;
 
-import com.google.android.exoplayer2.decoder.VideoDecoderOutputBuffer;
+import androidx.media3.decoder.VideoDecoderOutputBuffer;
 
 final class Dav1dOutputBuffer extends VideoDecoderOutputBuffer {
     /** Native handle to a held Dav1dPicture (0 when none). */

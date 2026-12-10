@@ -35,8 +35,8 @@ package com.roncatech.vcatd_dav1d_decoder;
 import com.roncatech.vcat.decoder_plugin_api.RendererConfig;
 import android.content.Context;
 import android.os.Handler;
-import com.google.android.exoplayer2.Renderer;
-import com.google.android.exoplayer2.video.VideoRendererEventListener;
+import androidx.media3.exoplayer.Renderer;
+import androidx.media3.exoplayer.video.VideoRendererEventListener;
  final class Dav1dAv1Provider implements Dav1dAv1RendererProvider {
     private final RendererConfig config;
     private final int frameThreads, tileThreads;

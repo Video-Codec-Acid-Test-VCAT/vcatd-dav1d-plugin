@@ -35,8 +35,8 @@ package com.roncatech.vcatd_dav1d_decoder;
 import android.content.Context;
 import android.os.Handler;
 
-import com.google.android.exoplayer2.Renderer;
-import com.google.android.exoplayer2.video.VideoRendererEventListener;
+import androidx.media3.exoplayer.Renderer;
+import androidx.media3.exoplayer.video.VideoRendererEventListener;
  interface Dav1dAv1RendererProvider {
     /** Stable id used by user config, e.g. "dav1d" or "mediacodec". */
     String id();

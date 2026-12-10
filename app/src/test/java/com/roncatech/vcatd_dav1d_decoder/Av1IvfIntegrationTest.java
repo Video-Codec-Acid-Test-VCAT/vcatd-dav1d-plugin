@@ -36,10 +36,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.testutil.FakeExtractorInput;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.common.C;
+import androidx.media3.test.utils.FakeExtractorInput;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.util.Util;
 import com.roncatech.vcat.decoder_plugin_api.VideoConfiguration;
 
 import org.junit.Before;

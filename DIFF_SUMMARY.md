@@ -4,6 +4,26 @@ Running summary of notable changes to `vcatd-dav1d-plugin`, newest first.
 
 ---
 
+## 2026-12-09 — Media3: plugin 0.2.0, plugin API 2.0.0 (branch `media3`)
+
+vcat-d moved from ExoPlayer 2.19.1 to AndroidX Media3 1.11.1 (vcat-d 0.4.0). This plugin follows:
+
+- Dependencies: `vcatd-decoder-plugin-api` **2.0.0** and Media3 1.11.1 (exoplayer, decoder, extractor,
+  common), all `compileOnly`; tests use `media3-test-utils`. `UnsafeOptInUsageError` lint disabled
+  (the decoder/renderer surface is `@UnstableApi`).
+- All ExoPlayer references rewritten to their Media3 classes (resolved one by one against the 1.11.1
+  sources).
+- The local `MultiOutputDecoder` copy is removed; the decoder extends the plugin API's shared one,
+  which also implements Media3's `setOutputStartTimeUs()` (pictures before the start time are
+  skipped, not dropped).
+- `assets/plugin-manifest.json` gains `"pluginApi": "2.0.0"`. vcat-d 0.4.0 refuses plugins without
+  it, and ExoPlayer builds of vcat-d cannot load this plugin.
+- Version **0.2.0**.
+
+Builds; IVF parser tests pass (9). Not yet run through the on-device A/B (vcat-d `analysis/media3_test_plan.md`).
+
+---
+
 ## 2026-12-05 — Emit only real pictures, drain at end of stream; version 0.1.1
 
 **Theme:** Exactly 2 frames per clip were mis-accounted at 2 threads: 2 empty buffers booked as

@@ -19,6 +19,10 @@ def minApi    = 29
 
 android {
     namespace 'com.roncatech.vcatd_dav1d_decoder'
+    lint {
+        // The decoder/renderer surface this plugin is built on is @UnstableApi in Media3.
+        disable 'UnsafeOptInUsageError'
+    }
     compileSdk 35
     ndkVersion "27.0.12077973"
 
@@ -263,12 +267,18 @@ afterEvaluate {
 
 /* ===== Dependencies ===== */
 dependencies {
-    compileOnly 'com.roncatech.vcat:vcatd-decoder-plugin-api:1.1.0'
-    compileOnly 'com.google.android.exoplayer:exoplayer-core:2.19.1'
+    compileOnly 'com.roncatech.vcat:vcatd-decoder-plugin-api:2.0.0'
+    compileOnly 'androidx.media3:media3-exoplayer:1.11.1'
+    compileOnly 'androidx.media3:media3-decoder:1.11.1'
+    compileOnly 'androidx.media3:media3-extractor:1.11.1'
+    compileOnly 'androidx.media3:media3-common:1.11.1'
     compileOnly 'androidx.annotation:annotation:1.7.1'
 
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'com.roncatech.vcat:vcatd-decoder-plugin-api:1.1.0'
-    testImplementation 'com.google.android.exoplayer:exoplayer-core:2.19.1'
-    testImplementation 'com.google.android.exoplayer:exoplayer-testutils:2.19.1'
+    testImplementation 'com.roncatech.vcat:vcatd-decoder-plugin-api:2.0.0'
+    testImplementation 'androidx.media3:media3-exoplayer:1.11.1'
+    testImplementation 'androidx.media3:media3-decoder:1.11.1'
+    testImplementation 'androidx.media3:media3-extractor:1.11.1'
+    testImplementation 'androidx.media3:media3-common:1.11.1'
+    testImplementation 'androidx.media3:media3-test-utils:1.11.1'
 }

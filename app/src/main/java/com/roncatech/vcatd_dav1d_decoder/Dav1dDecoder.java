@@ -34,11 +34,12 @@ package com.roncatech.vcatd_dav1d_decoder;
 
 import android.view.Surface;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.decoder.DecoderOutputBuffer;
-import com.google.android.exoplayer2.decoder.VideoDecoderOutputBuffer;
+import com.roncatech.vcat.decoder_plugin_api.MultiOutputDecoder;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.decoder.DecoderOutputBuffer;
+import androidx.media3.decoder.VideoDecoderOutputBuffer;
  class Dav1dDecoder
         extends MultiOutputDecoder<DecoderInputBuffer, Dav1dOutputBuffer, Dav1dDecoderException> {
 
@@ -61,7 +62,8 @@ import com.google.android.exoplayer2.decoder.VideoDecoderOutputBuffer;
     Dav1dDecoder(int frameThreads, int tileThreads) throws Dav1dDecoderException {
         super(
                 new DecoderInputBuffer[NUM_INPUT_BUFFERS],
-                new Dav1dOutputBuffer[NUM_OUTPUT_BUFFERS]);
+                new Dav1dOutputBuffer[NUM_OUTPUT_BUFFERS],
+                "vcat-dav1d-dec");
 
         this.frameThreads = Math.max(1, frameThreads);
         this.tileThreads  = Math.max(1, tileThreads);

@@ -38,18 +38,18 @@ import android.os.Handler;
 import android.util.Log;
 import android.view.Surface;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.RendererCapabilities;
-import com.google.android.exoplayer2.decoder.CryptoConfig; // ExoPlayer 2.x package
-import com.google.android.exoplayer2.decoder.Decoder;
-import com.google.android.exoplayer2.decoder.DecoderException;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.decoder.DecoderReuseEvaluation;
-import com.google.android.exoplayer2.decoder.VideoDecoderOutputBuffer;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.video.DecoderVideoRenderer;
-import com.google.android.exoplayer2.video.VideoRendererEventListener;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.RendererCapabilities;
+import androidx.media3.decoder.CryptoConfig; // ExoPlayer 2.x package
+import androidx.media3.decoder.Decoder;
+import androidx.media3.decoder.DecoderException;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.exoplayer.DecoderReuseEvaluation;
+import androidx.media3.decoder.VideoDecoderOutputBuffer;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.exoplayer.video.DecoderVideoRenderer;
+import androidx.media3.exoplayer.video.VideoRendererEventListener;
 
 final class Dav1dVideoRenderer extends VcatDecoderVideoRenderer {
 
@@ -125,12 +125,12 @@ final class Dav1dVideoRenderer extends VcatDecoderVideoRenderer {
         Log.d(TAG,"setDecoderOutputMode="+outputMode);
 
         switch (outputMode) {
-            case com.google.android.exoplayer2.C.VIDEO_OUTPUT_MODE_YUV:
-            case com.google.android.exoplayer2.C.VIDEO_OUTPUT_MODE_SURFACE_YUV:
+            case androidx.media3.common.C.VIDEO_OUTPUT_MODE_YUV:
+            case androidx.media3.common.C.VIDEO_OUTPUT_MODE_SURFACE_YUV:
             case C.VIDEO_OUTPUT_MODE_NONE:
                 // dav1d always outputs YUV planes. If your Dav1dDecoder exposes setOutputMode(),
                 // set it to YUV; otherwise you can ignore this call.
-                // example: decoder.setOutputMode(com.google.android.exoplayer2.C.VIDEO_OUTPUT_MODE_YUV);
+                // example: decoder.setOutputMode(androidx.media3.common.C.VIDEO_OUTPUT_MODE_YUV);
                 return;
 
             default:

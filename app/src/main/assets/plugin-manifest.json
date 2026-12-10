@@ -1,3 +1,4 @@
 {
-  "pluginClass": "com.roncatech.vcatd_dav1d_decoder.VcatDav1dPlugin"
+  "pluginClass": "com.roncatech.vcatd_dav1d_decoder.VcatDav1dPlugin",
+  "pluginApi": "2.0.0"
 }
